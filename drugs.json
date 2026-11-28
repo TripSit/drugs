@@ -31129,6 +31129,7 @@
       "psilocybin",
       "shrooms",
       "mushroom",
+      "magic mushrooms",
       "psylocybin"
     ],
     "categories": [
@@ -31364,7 +31365,7 @@
       "experiences": "https://www.erowid.org/experiences/subs/exp_Psilocybin.shtml"
     },
     "name": "mushrooms",
-    "pretty_name": "Mushrooms",
+    "pretty_name": "Psilocybin mushrooms",
     "properties": {
       "after-effects": "1-24 hours.",
       "aliases": [
