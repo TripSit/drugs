@@ -141,7 +141,7 @@ function alphabetizeObject(obj: any): any {
   return obj;
 }
 
-async function compareData(): Promise<boolean> {
+function compareData(): boolean {
   enum WildcardDrugs {
     "2c-t-x" = "2c-t-x",
     "2c-x" = "2c-x",
@@ -185,7 +185,7 @@ async function compareData(): Promise<boolean> {
   }
 
   let dataMatches = true;
-  Object.entries(comboData).forEach(async ([comboKey, comboEntry]) => {
+  Object.entries(comboData).forEach(([comboKey, comboEntry]) => {
     const drugAName = comboKey as keyof Combos;
 
     // We don't want to check wildcard drugs, yet
@@ -199,7 +199,7 @@ async function compareData(): Promise<boolean> {
     }
 
     // console.log(`@ ${drugAName}`);
-    Object.entries(comboEntry).forEach(async ([interactionKey, interactionEntry]) => {
+    Object.entries(comboEntry).forEach(([interactionKey, interactionEntry]) => {
       const drugBName = interactionKey as keyof Interactions;
       const interaction = interactionEntry as ComboData;
 
@@ -276,55 +276,49 @@ async function compareData(): Promise<boolean> {
   return dataMatches;
 }
 
-// If the command is 'npx ts-node ./scripts/combosToDrugs.ts --github-check' then it will do a check to see if the data has changed
-if (process.argv.slice(2).includes('--github-check')) {
-  console.log('GitHub Check');
+async function main() {
+  const githubCheck = process.argv.slice(2).includes('--github-check');
+  console.log(githubCheck ? 'GitHub Check' : 'Local Check');
+
   if (!schemaValidated()) {
     console.error('Schema is not valid!');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   if (!schemaAlphabetized()) {
     console.error('Schema is not alphabetized!');
-    process.exit(1);
-  }
-  if (!compareData()) {
-    console.error('Data does not match!');
-    process.exit(1);
-  }
-  console.log('Data matches, you can commit and merge!');
-  process.exit(0);
-} else {
-  console.log('Local Check');
-  if (!schemaValidated()) {
-    console.error('Schema is not valid!');
-    process.exit(1);
-  }
-  if (!schemaAlphabetized()) {
-    console.error('Schema is not alphabetized!');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
-  compareData()
-    .then(async (dataMatches) => {
-      if (dataMatches) {
-        console.log('No changes were made');
-        return;
-      }
-      // Alphabetize before writing
-      const alphabetizedDrugData = alphabetizeObject(drugData);
-      const alphabetizedComboData = alphabetizeObject(comboData);
+  const dataMatches = compareData();
+  if (githubCheck) {
+    if (!dataMatches) {
+      console.error('Data does not match!');
+      process.exitCode = 1;
+      return;
+    }
+    console.log('Data matches, you can commit and merge!');
+    return;
+  }
 
-      await fs.writeFile(
-        path.resolve(__dirname, '../drugs.json'),
-        JSON.stringify(alphabetizedDrugData, null, 2)
-      );
-      await fs.writeFile(
-        path.resolve(__dirname, '../combos.json'),
-        JSON.stringify(alphabetizedComboData, null, 2)
-      );
-      console.log('Updated files!');
-    })
-    .catch((err) => {
-      console.error(err);
-    });
+  if (dataMatches) {
+    console.log('No changes were made');
+    return;
+  }
+
+  await fs.writeFile(
+    path.resolve(__dirname, '../drugs.json'),
+    JSON.stringify(alphabetizeObject(drugData), null, 2)
+  );
+  await fs.writeFile(
+    path.resolve(__dirname, '../combos.json'),
+    JSON.stringify(alphabetizeObject(comboData), null, 2)
+  );
+  console.log('Updated files!');
 }
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
