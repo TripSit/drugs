@@ -22,6 +22,9 @@ jobs:
     - name: Install Dependencies
       run: npm install
       
+    - name: Test validator exit codes
+      run: node --test tests/combosToDrugs.test.cjs
+
     - name: Run validation script
       run: npx ts-node ./scripts/combosToDrugs.ts --github-check
       env:
