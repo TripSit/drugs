@@ -4,6 +4,7 @@
   "description": "TripSit's Drug Database",
   "main": "./scripts/index.ts",
   "scripts": {
+    "archive": "ts-node ./scripts/archiveSources.ts",
     "compare": "ts-node ./scripts/combosToDrugs.ts"
   },
   "repository": {

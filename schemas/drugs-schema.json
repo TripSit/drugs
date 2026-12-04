@@ -481,6 +481,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+              "archived": {
+                  "type": "string",
+                  "pattern": "^https://web\\.archive\\.org/web/[0-9]{14}/https?://"
+              },
               "author": {
                   "type": "string"
               },
