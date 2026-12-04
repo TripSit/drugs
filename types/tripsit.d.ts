@@ -210,6 +210,8 @@ export interface Interactions {
 export interface ComboData {
   note?: string;
   sources?: {
+    // A Wayback Machine copy of the page, https://web.archive.org/web/<timestamp>/<url>.
+    archived?: string;
     author: string;
     title: string;
     url: string;
